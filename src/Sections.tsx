@@ -476,7 +476,7 @@ export function lightSignal() {
 /* ------------------------------------------------------------------ */
 /* Footer: light the signal to open the channels.                      */
 /* ------------------------------------------------------------------ */
-/** The emblem: the DY monogram with white light breathing behind it. Lit, the light floods out. */
+/** The emblem: the bat with white light breathing behind it. Lit, the light floods out. */
 function Emblem({ lit }: { lit: boolean }) {
   return (
     <div className="relative grid aspect-[2/1] w-[min(72vw,360px)] place-items-center">
@@ -487,7 +487,7 @@ function Emblem({ lit }: { lit: boolean }) {
         animate={lit ? { scale: 1.15, opacity: 1 } : { scale: [0.7, 0.8, 0.7], opacity: [0.45, 0.7, 0.45] }}
         transition={lit ? { duration: 1, ease } : { duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
       />
-      {/* Core light right behind the monogram, heavily blurred so it has no edge. */}
+      {/* Core light right behind the bat, heavily blurred so it has no edge. */}
       <motion.div
         className="absolute -inset-x-[2%] -inset-y-[14%] rounded-[50%]"
         style={{
