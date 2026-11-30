@@ -1,4 +1,4 @@
-// Everything the site says about Devesh lives here.
+﻿// Everything the site says about Devesh lives here.
 // Facts come from his repos, README files and résumé. Nothing here is invented.
 
 export const person = {
@@ -8,7 +8,7 @@ export const person = {
   study: "B.Tech CSE · Delhi Technological University",
   city: "Delhi, India",
   line: "I build the parts that have to work when nobody is watching: sensor fusion, agents, vision.",
-  email: "devesh.extras10@gmail.com",
+  email: "deveshh.work10@gmail.com",
   resume: "/devesh-yadav-resume.pdf",
   github: "Devesh-Yadav10",
   links: [
