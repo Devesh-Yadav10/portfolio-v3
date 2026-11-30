@@ -1,0 +1,665 @@
+﻿import { AnimatePresence, motion, useMotionTemplate, useMotionValue } from "motion/react";
+import { ArrowUpRight, Check, ChevronRight, Copy, Lock, Mail } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { person, products, projects, tracks, type Product } from "./content";
+import { Contrib } from "./Contrib";
+import { DY_PATH, DyLogo, Skyline } from "./Emblem";
+import { BranchIcon } from "./Chrome";
+import { ago, go, hash, useLastPush } from "./lib";
+
+const ease = [0.16, 1, 0.3, 1] as const;
+
+/* ------------------------------------------------------------------ */
+/* Section header: a commit node on the graph line.                    */
+/* ------------------------------------------------------------------ */
+function Head({ id, cmd, title, children }: { id: string; cmd: string; title: ReactNode; children?: ReactNode }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.8, ease }}
+      className="relative mb-12 md:mb-16"
+    >
+      <span className="absolute -left-[56px] top-[5px] hidden h-[14px] w-[14px] rounded-full border-2 border-lime bg-bg shadow-[0_0_0_5px_#0b0b0a,0_0_18px_rgba(200,255,61,0.5)] md:block" />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px]">
+        <span className="text-sun">commit {hash(id)}</span>
+        <span className="text-dim">·</span>
+        <span className="text-mute">
+          <span className="text-lime">$</span> {cmd}
+        </span>
+      </div>
+      <h2 className="mt-5 max-w-[16ch] text-[clamp(40px,6.4vw,96px)] font-semibold leading-[0.95] tracking-[-0.035em]">{title}</h2>
+      {children && <p className="mt-6 max-w-[56ch] text-[17px] leading-relaxed text-mute">{children}</p>}
+    </motion.div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* HEAD                                                                */
+/* ------------------------------------------------------------------ */
+export function Hero({ ready }: { ready: boolean }) {
+  const push = useLastPush(person.github);
+  const show = (d: number, y = 14) => ({
+    initial: { opacity: 0, y },
+    animate: ready ? { opacity: 1, y: 0 } : {},
+    transition: { delay: d, duration: 0.9, ease },
+  });
+  return (
+    <section id="top" className="relative flex min-h-[100svh] flex-col justify-center pb-20 pt-24">
+      <div className="pointer-events-none absolute left-1/2 top-0 h-[70%] w-screen -translate-x-1/2 bg-[radial-gradient(ellipse_60%_55%_at_40%_40%,rgb(200_255_61/0.07),transparent_70%)]" />
+      <div className="relative">
+        <motion.span
+          {...show(0, 0)}
+          id="head-dot"
+          className="absolute -left-[57px] top-[6px] hidden h-4 w-4 rounded-full bg-lime shadow-[0_0_0_6px_#0b0b0a,0_0_26px_rgba(200,255,61,0.8)] md:block"
+        />
+        <motion.div {...show(0.05)} className="font-mono text-[12.5px] leading-6">
+          <div className="text-mute">
+            <span className="text-lime">$</span> git log --author=<span className="text-add">"{person.name}"</span> --graph -1
+          </div>
+          <div>
+            <span className="text-sun">commit {hash("head")}</span> <span className="text-sky">(</span>
+            <span className="font-semibold text-sky">HEAD</span>
+            <span className="text-sky"> → </span>
+            <span className="font-semibold text-add">main</span>
+            <span className="text-sky">, </span>
+            <span className="font-semibold text-glow">open-to-work</span>
+            <span className="text-sky">)</span>
+          </div>
+          <div className="text-dim">
+            Author: {person.name} &lt;{person.email}&gt;
+          </div>
+        </motion.div>
+
+        <h1 className="sr-only">{person.name}</h1>
+        <motion.div {...show(0.1, 0)} className="mt-8 md:mt-10">
+          <Contrib ready={ready} />
+        </motion.div>
+
+        <div className="mt-10 grid items-end gap-10 lg:grid-cols-[1fr_400px]">
+          <div>
+            <motion.p {...show(0.9)} className="font-serif text-[clamp(26px,2.6vw,38px)] italic leading-[1.1] text-text/90">
+              Built to work <span className="text-lime">outside the demo.</span>
+            </motion.p>
+            <motion.div {...show(1.05)} className="mt-8 flex flex-wrap items-center gap-2 font-mono text-[12px]">
+              {[person.role, person.city].map((t) => (
+                <span key={t} className="rounded-md border border-line bg-panel/70 px-2.5 py-1 text-mute">
+                  {t}
+                </span>
+              ))}
+            </motion.div>
+          </div>
+
+          <motion.div
+            {...show(1.15, 20)}
+            className="w-full rounded-xl border border-line bg-panel/90 font-mono text-[12.5px] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]"
+          >
+            <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-del/80" />
+              <span className="h-2.5 w-2.5 rounded-full bg-sun/80" />
+              <span className="h-2.5 w-2.5 rounded-full bg-add/80" />
+              <span className="ml-2 text-[11px] text-dim">~/devesh</span>
+              <span className="ml-auto flex items-center gap-1.5 text-[10.5px] text-dim">
+                <DyLogo className="h-2 w-[18px] text-glow/70" /> open-to-work
+              </span>
+            </div>
+            <div className="space-y-1 p-4 leading-6">
+              <div className="text-mute">
+                <span className="text-lime">$</span> ls builds/
+              </div>
+              <div className="flex flex-wrap gap-x-4">
+                <button onClick={() => go("branches")} className="text-del hover:underline">
+                  navigate/
+                </button>
+                <button onClick={() => go("branches")} className="text-sky hover:underline">
+                  interview-accelerator/
+                </button>
+                <button onClick={() => go("log")} className="text-add hover:underline">
+                  prodpilot/
+                </button>
+              </div>
+              {push && (
+                <>
+                  <div className="pt-2 text-mute">
+                    <span className="text-lime">$</span> git log -1 --remote
+                  </div>
+                  <div className="text-text/80">
+                    pushed to <span className="text-add">{push.repo}</span> <span className="text-dim">{ago(push.at)}</span>
+                  </div>
+                </>
+              )}
+              <div className="caret pt-2 text-mute">
+                <span className="text-lime">$</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      <motion.button
+        {...show(1.4, 0)}
+        onClick={() => go("branches")}
+        className="absolute bottom-7 left-0 font-mono text-[11.5px] text-dim transition hover:text-lime"
+      >
+        <span className="bg-text/90 px-1 text-bg">-- more --</span> press <kbd className="text-mute">j</kbd> or scroll
+      </motion.button>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Branches: the products.                                             */
+/* ------------------------------------------------------------------ */
+function Fork({ color, last }: { color: string; last?: boolean }) {
+  return (
+    <svg aria-hidden className="absolute -left-[49px] top-0 hidden h-full w-[50px] md:block" preserveAspectRatio="none" viewBox="0 0 50 100">
+      <path d="M0 6 C 0 26, 40 18, 49 36" stroke={color} strokeWidth="2" fill="none" vectorEffect="non-scaling-stroke" />
+      {!last && <path d="M49 64 C 40 82, 0 74, 0 94" stroke={color} strokeWidth="2" fill="none" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" opacity="0.6" />}
+    </svg>
+  );
+}
+
+function ProductRow({ p, i }: { p: Product; i: number }) {
+  const mx = useMotionValue(50), my = useMotionValue(50);
+  const bg = useMotionTemplate`radial-gradient(520px circle at ${mx}% ${my}%, ${p.accent}22, transparent 60%)`;
+  const d = p.diff;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.9, ease, delay: i * 0.05 }}
+      className="relative"
+    >
+      <Fork color={p.accent} last={i === products.length - 1} />
+      <a
+        href={p.url}
+        target="_blank"
+        rel="noopener"
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          mx.set(((e.clientX - r.left) / r.width) * 100);
+          my.set(((e.clientY - r.top) / r.height) * 100);
+        }}
+        className="group relative grid overflow-hidden rounded-2xl border border-line bg-panel transition-colors hover:border-white/20 lg:grid-cols-[1.1fr_1fr]"
+      >
+        <motion.div style={{ background: bg }} className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+        <div className="relative p-7 md:p-10">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11.5px]">
+            <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5" style={{ background: `${p.accent}22`, color: p.accent2 }}>
+              <BranchIcon className="h-3 w-3" /> feat/{p.id}
+            </span>
+            <span className="rounded-md border border-add/30 px-2 py-0.5 text-add">{p.badge}</span>
+            <span className="text-dim">{p.meta}</span>
+          </div>
+          <h3 className="mt-6 text-[clamp(44px,5.5vw,76px)] font-semibold leading-none tracking-[-0.04em]">{p.name}</h3>
+          <p className="mt-3 font-serif text-[26px] italic leading-tight" style={{ color: p.accent2 }}>
+            {p.tagline}
+          </p>
+          <span className="mt-8 inline-flex items-center gap-2 font-mono text-[12.5px] text-text">
+            <span className="border-b border-current pb-0.5 transition group-hover:text-lime">{p.url.replace("https://", "")}</span>
+            <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lime" />
+          </span>
+        </div>
+        <div className="relative border-t border-line bg-bg/60 font-mono text-[13px] lg:border-l lg:border-t-0">
+          <div className="flex items-center justify-between border-b border-line px-5 py-2.5 text-[11px] text-dim">
+            <span>what-changes.md</span>
+            <span>
+              <span className="text-add">+{d.add.length}</span> <span className="text-del">−{d.del.length}</span>
+            </span>
+          </div>
+          <div className="py-3">
+            <div className="px-5 pb-2 text-sky/80">@@ what changes @@</div>
+            {d.del.map((l, k) => (
+              <motion.div
+                key={l}
+                initial={{ opacity: 0, x: -10 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 + k * 0.12 }}
+                className="flex bg-del/[0.07] px-5 py-1.5 text-del/90 line-through decoration-del/40"
+              >
+                <span className="w-6 shrink-0 no-underline">−</span>
+                {l}
+              </motion.div>
+            ))}
+            {d.add.map((l, k) => (
+              <motion.div
+                key={l}
+                initial={{ opacity: 0, x: -10 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 + (d.del.length + k) * 0.12 }}
+                className="flex bg-add/[0.07] px-5 py-1.5 text-add"
+              >
+                <span className="w-6 shrink-0">+</span>
+                {l}
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </a>
+    </motion.div>
+  );
+}
+
+export function Branches() {
+  return (
+    <section id="branches" className="scroll-mt-20 py-28 md:py-36">
+      <Head id="branches" cmd="git branch --list 'feat/*'" title={<>Builds that <span className="font-serif font-normal italic text-lime">hold up.</span></>}>
+        Two to start with. Every claim traces to the repo.
+      </Head>
+      <div className="space-y-6">
+        {products.map((p, i) => (
+          <ProductRow key={p.id} p={p} i={i} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* git log: the projects.                                              */
+/* ------------------------------------------------------------------ */
+export function Log() {
+  const [open, setOpen] = useState<number | null>(0);
+  return (
+    <section id="log" className="scroll-mt-20 py-28 md:py-36">
+      <Head id="log" cmd="git log --oneline projects/" title={<>More I’ve <span className="font-serif font-normal italic text-lime">committed.</span></>}>
+        Click a commit to open it.
+      </Head>
+      <div className="overflow-hidden rounded-2xl border border-line bg-panel font-mono">
+        {projects.map((p, i) => {
+          const isOpen = open === i;
+          return (
+            <div key={p.name} className="border-b border-line last:border-b-0">
+              <button
+                onClick={() => setOpen(isOpen ? null : i)}
+                className={`group grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-5 text-left transition md:grid-cols-[90px_1fr_auto_auto] md:px-7 ${isOpen ? "bg-white/[0.025]" : "hover:bg-white/[0.02]"}`}
+              >
+                <span className="text-[13px] text-sun">{hash(p.name)}</span>
+                <span className="min-w-0">
+                  <span className="text-[clamp(18px,2.1vw,26px)] font-semibold tracking-tight text-text transition group-hover:text-lime">{p.name}</span>
+                  <span className="ml-3 hidden align-middle text-[12px] text-dim sm:inline">{p.kind}</span>
+                </span>
+                <span className="hidden gap-1.5 md:flex">
+                  {p.stack.slice(0, 3).map((s) => (
+                    <span key={s} className="rounded border border-line px-1.5 py-0.5 text-[10.5px] text-mute">
+                      {s}
+                    </span>
+                  ))}
+                </span>
+                <ChevronRight className={`h-4 w-4 text-dim transition ${isOpen ? "rotate-90 text-lime" : ""}`} />
+              </button>
+              <motion.div initial={false} animate={{ height: isOpen ? "auto" : 0 }} transition={{ duration: 0.45, ease }} className="overflow-hidden">
+                <div className="grid gap-8 px-5 pb-8 pt-2 md:grid-cols-[90px_1fr_1fr] md:px-7">
+                  <span className="hidden md:block" />
+                  <div>
+                    <p className="font-sans text-[17px] leading-relaxed text-text/90">{p.blurb}</p>
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener"
+                      className="mt-6 inline-flex items-center gap-2 rounded-lg bg-lime px-3.5 py-2 text-[12px] font-semibold text-bg transition hover:brightness-110"
+                    >
+                      {p.url.includes("github.com") ? "View source" : "Open " + p.url.replace("https://", "")}
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                  <div className="text-[13px] leading-7">
+                    {p.points.map((pt) => (
+                      <div key={pt} className="flex gap-3 text-mute">
+                        <span className="text-add">+</span>
+                        {pt}
+                      </div>
+                    ))}
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {p.stack.map((s) => (
+                        <span key={s} className="rounded bg-white/5 px-2 py-0.5 text-[11px] text-text/70">
+                          {s}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* package.json: the stack.                                            */
+/* ------------------------------------------------------------------ */
+export function Deps() {
+  const keyOf = (l: string) => l.toLowerCase().replace(/ & /g, "_").replace(/\s+/g, "_");
+  const total = tracks.reduce((n, t) => n + t.tools.length, 0);
+  const L = ({ n: line, children, className = "" }: { n: number; children: ReactNode; className?: string }) => {
+    return (
+      <div className={`flex ${className}`}>
+        <span className="w-10 shrink-0 select-none pr-4 text-right text-dim/60">{line}</span>
+        <span className="min-w-0 flex-1">{children}</span>
+      </div>
+    );
+  };
+  return (
+    <section id="deps" className="scroll-mt-20 py-28 md:py-36">
+      <Head id="deps" cmd="cat package.json" title={<>What I <span className="font-serif font-normal italic text-lime">build with.</span></>}>
+        {total} tools used across the repos. AI first.
+      </Head>
+      <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+        <div className="flex items-center gap-2 border-b border-line bg-bg/50 px-4 py-2.5 font-mono text-[11.5px]">
+          <span className="rounded-t-md border-b-2 border-lime px-2 pb-1 text-text">package.json</span>
+          <span className="px-2 pb-1 text-dim">README.md</span>
+          <span className="ml-auto text-dim">JSON · UTF-8</span>
+        </div>
+        <div className="overflow-x-auto py-5 pr-5 font-mono text-[13px] leading-[1.95] md:text-[14px]">
+          <L n={1}>{"{"}</L>
+          <L n={2}>
+            <span className="pl-6 text-sky">"name"</span>: <span className="text-add">"devesh-yadav"</span>,
+          </L>
+          <L n={3}>
+            <span className="pl-6 text-sky">"role"</span>: <span className="text-add">"{person.role}"</span>,
+          </L>
+          <L n={4}>
+            <span className="pl-6 text-sky">"dependencies"</span>: {"{"}
+          </L>
+          {tracks.map((t, ti) => (
+            <L n={5 + ti} key={t.id} className={t.highlight ? "bg-lime/[0.05]" : ""}>
+              <span className="block pl-12 -indent-6">
+                <span className={t.highlight ? "text-lime" : "text-plum"}>"{keyOf(t.label)}"</span>: [
+                {t.tools.map((s, k) => (
+                  <span key={s}>
+                    <span className="cursor-default rounded px-0.5 text-add transition hover:bg-add/15 hover:text-text">"{s}"</span>
+                    {k < t.tools.length - 1 && <span className="text-dim">, </span>}
+                  </span>
+                ))}
+                ]{ti < tracks.length - 1 ? "," : ""}
+                {t.highlight && <span className="ml-3 text-dim">// main thing</span>}
+              </span>
+            </L>
+          ))}
+          <L n={5 + tracks.length}>
+            <span className="pl-6">{"}"}</span>
+          </L>
+          <L n={6 + tracks.length}>{"}"}</L>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* README: off duty.                                                   */
+/* ------------------------------------------------------------------ */
+export function Readme() {
+  const now: [string, string][] = [
+    ["base", person.city],
+    ["training", "B.Tech CSE · DTU · 2024 to 2028"],
+    ["shipping", "NAVIGATE 2.0, ProdPilot"],
+    ["finalist", "GrandHack, IPEC Ghaziabad"],
+    ["open_to", "internships and collaborations"],
+  ];
+  return (
+    <section id="readme" className="scroll-mt-20 py-28 md:py-36">
+      <Head id="readme" cmd="cat README.md" title={<>Off the <span className="font-serif font-normal italic text-lime">clock.</span></>} />
+      <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
+        <motion.article
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.9, ease }}
+          className="rounded-2xl border border-line bg-panel p-7 md:p-10"
+        >
+          <div className="font-mono text-[12px] text-dim"># README.md</div>
+          <p className="mt-6 text-[clamp(24px,2.6vw,34px)] font-medium leading-[1.25] tracking-[-0.015em]">
+            CS undergraduate at DTU. <span className="text-lime">Systems over demos.</span>{" "}
+            <span className="text-mute">Measured on real data, covered by tests, open in the repo.</span>
+          </p>
+          <div className="mt-8 font-mono text-[12px] text-dim">## where to read</div>
+          <a
+            href={person.resume}
+            target="_blank"
+            rel="noopener"
+            className="group mt-4 inline-flex items-center gap-4 rounded-xl border border-line bg-bg/60 p-2 pr-5 transition hover:border-lime/50"
+          >
+            <span className="grid h-11 w-14 place-items-center rounded-lg bg-lime font-mono text-[13px] font-bold text-bg">PDF</span>
+            <span>
+              <span className="block text-[15px] font-semibold">Read the résumé</span>
+              <span className="block font-mono text-[11px] text-dim">devesh-yadav-resume.pdf</span>
+            </span>
+            <ArrowUpRight className="ml-2 h-4 w-4 text-dim transition group-hover:text-text" />
+          </a>
+        </motion.article>
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.9, ease, delay: 0.1 }}
+          className="rounded-2xl border border-line bg-panel font-mono text-[13px]"
+        >
+          <div className="flex items-center justify-between border-b border-line px-5 py-2.5 text-[11px] text-dim">
+            <span>now.json</span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-add" /> live
+            </span>
+          </div>
+          <div className="p-5 leading-8">
+            <div>{"{"}</div>
+            {now.map(([k, v], i) => (
+              <div key={k} className="group flex flex-wrap pl-5">
+                <span className="text-sky">"{k}"</span>
+                <span className="text-dim">:&nbsp;</span>
+                <span className="text-add transition group-hover:text-lime">"{v}"</span>
+                {i < now.length - 1 && <span className="text-dim">,</span>}
+              </div>
+            ))}
+            <div>{"}"}</div>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/** Scroll to the footer and light the signal. */
+export function lightSignal() {
+  go("signal");
+  setTimeout(() => window.dispatchEvent(new Event("signal:light")), 650);
+}
+
+/* ------------------------------------------------------------------ */
+/* Footer: light the signal to open the channels.                      */
+/* ------------------------------------------------------------------ */
+/** The emblem: the DY monogram with white light breathing behind it. Lit, the light floods out. */
+function Emblem({ lit }: { lit: boolean }) {
+  return (
+    <div className="relative grid aspect-[2/1] w-[min(72vw,360px)] place-items-center">
+      {/* Wide bloom: breathes when idle, opens up when lit. */}
+      <motion.div
+        className="absolute -inset-x-[60%] -inset-y-[110%] rounded-[50%]"
+        style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.22), rgba(255,255,255,0.07) 55%, transparent)", filter: "blur(28px)" }}
+        animate={lit ? { scale: 1.15, opacity: 1 } : { scale: [0.7, 0.8, 0.7], opacity: [0.45, 0.7, 0.45] }}
+        transition={lit ? { duration: 1, ease } : { duration: 3.6, repeat: Infinity, ease: "easeInOut" }}
+      />
+      {/* Core light right behind the monogram, heavily blurred so it has no edge. */}
+      <motion.div
+        className="absolute -inset-x-[2%] -inset-y-[14%] rounded-[50%]"
+        style={{
+          background: "radial-gradient(closest-side, rgba(255,255,255,0.92), rgba(255,255,255,0.55) 45%, rgba(255,255,255,0.14) 78%, transparent)",
+          filter: "blur(22px)",
+        }}
+        initial={false}
+        animate={lit ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.55 }}
+        transition={{ duration: 0.8, ease }}
+      />
+      <svg viewBox="0 8 200 92" className="relative w-[86%] drop-shadow-[0_0_1px_rgba(255,255,255,0.4)]" aria-hidden>
+        <path d={DY_PATH} fill="#050505" />
+      </svg>
+    </div>
+  );
+}
+
+export function Signal() {
+  const [lit, setLit] = useState(false);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    const on = () => setLit(true);
+    const key = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "l") lightSignal();
+    };
+    window.addEventListener("signal:light", on);
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("signal:light", on);
+      window.removeEventListener("keydown", key);
+    };
+  }, []);
+  const copy = () => {
+    navigator.clipboard?.writeText(person.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  };
+
+  return (
+    <section id="signal" className="relative scroll-mt-12 overflow-hidden pt-28 md:pt-36">
+      <div className="absolute inset-0 bg-gradient-to-b from-bg via-[#0e0e0c] to-[#121210]" />
+      {/* Light spreading out from the emblem across the sky. */}
+      <motion.div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(ellipse 60% 45% at 50% 40%, rgba(255,255,255,0.16), transparent 72%)" }}
+        initial={false}
+        animate={{ clipPath: lit ? "circle(140% at 50% 40%)" : "circle(0% at 50% 40%)", opacity: lit ? 1 : 0 }}
+        transition={{ duration: 1.1, ease }}
+      />
+
+      {/* The V of light from the rooftop lamp up to the emblem. */}
+      <motion.div
+        className="pointer-events-none absolute bottom-[11.6vw] left-1/2 h-[82%] w-[72vw] max-w-[1100px] origin-bottom -translate-x-1/2"
+        style={{ filter: "blur(24px)" }}
+        initial={false}
+        animate={lit ? { scaleY: 1, opacity: 1 } : { scaleY: 0, opacity: 0 }}
+        transition={{ duration: 0.9, ease, delay: lit ? 0.1 : 0 }}
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(to top, rgba(255,255,255,0.26), rgba(255,255,255,0.07) 45%, transparent 68%)",
+            clipPath: "polygon(48.5% 100%, 51.5% 100%, 76% 0, 24% 0)",
+          }}
+        />
+      </motion.div>
+
+      <div className="relative z-10 mx-auto flex max-w-[1100px] flex-col items-center px-5 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[12px]">
+          <span className="text-sun">commit {hash("signal")}</span>
+          <span className="text-dim">·</span>
+          <span className="text-mute">
+            <span className="text-lime">$</span> ./light-the-signal.sh
+          </span>
+        </div>
+        <h2 className="mt-5 text-[clamp(44px,7vw,108px)] font-semibold leading-[0.95] tracking-[-0.035em]">
+          Light the{" "}
+          <span className={`font-serif font-normal italic transition-all duration-700 ${lit ? "glow-text text-glow" : "text-text/30"}`}>signal.</span>
+        </h2>
+
+        <motion.button
+          onClick={() => setLit((l) => !l)}
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          aria-pressed={lit}
+          aria-label={lit ? "Turn the signal off" : "Light the signal"}
+          className="group relative mt-16"
+        >
+          <Emblem lit={lit} />
+          {!lit && (
+            <span className="absolute -bottom-12 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[11px] text-dim transition group-hover:text-text">
+              press to light · or hit <kbd className="text-mute">l</kbd>
+            </span>
+          )}
+        </motion.button>
+
+        <AnimatePresence>
+          {lit && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              transition={{ delay: 0.4, duration: 0.6, ease }}
+              className="mt-20 w-full"
+            >
+              {/* Email first, big: one click opens a new mail. */}
+              <div className="mx-auto flex max-w-[980px] flex-col gap-3 sm:flex-row">
+                <a
+                  href={`mailto:${person.email}?subject=${encodeURIComponent("Hello Devesh")}`}
+                  className="group flex min-w-0 flex-1 items-center justify-between gap-5 rounded-2xl border border-white/25 bg-white/[0.05] px-5 py-5 text-left shadow-[0_0_80px_-24px_rgba(255,255,255,0.45)] backdrop-blur transition hover:-translate-y-0.5 hover:border-white/70 hover:bg-white/[0.08] md:px-8 md:py-7"
+                >
+                  <span className="min-w-0">
+                    <span className="block font-mono text-[11.5px] text-mute">email · click to write</span>
+                    <span className="mt-1.5 block text-[clamp(19px,3.3vw,42px)] font-semibold leading-tight tracking-[-0.03em]">{person.email.split("@")[0]}<wbr />@{person.email.split("@")[1]}</span>
+                  </span>
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white text-bg transition group-hover:scale-110 md:h-14 md:w-14">
+                    <Mail className="h-5 w-5" />
+                  </span>
+                </a>
+                <button
+                  onClick={copy}
+                  className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-panel/85 px-6 py-4 font-mono text-[12.5px] text-mute transition hover:border-white/40 hover:text-text"
+                >
+                  {copied ? <Check className="h-4 w-4 text-add" /> : <Copy className="h-4 w-4" />}
+                  {copied ? "copied" : "copy"}
+                </button>
+              </div>
+              <p className="mx-auto mt-5 flex max-w-[980px] items-center justify-center gap-2 font-mono text-[12px] text-mute">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-add" /> open to work · internships and collaborations · {person.city}
+              </p>
+              <div className="mx-auto mt-3 grid max-w-[980px] grid-cols-1 gap-3 sm:grid-cols-3">
+                {[...person.links, { label: "Résumé", handle: "PDF", url: person.resume }].map((l, i) => (
+                  <motion.a
+                    key={l.label}
+                    href={l.url}
+                    target="_blank"
+                    rel="noopener"
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.55 + i * 0.06, ease }}
+                    className="group rounded-xl border border-line bg-panel/85 px-4 py-4 text-left backdrop-blur transition hover:-translate-y-0.5 hover:border-white/50"
+                  >
+                    <div className="flex items-center justify-between text-[15px] font-semibold">
+                      {l.label} <ArrowUpRight className="h-3.5 w-3.5 text-dim transition group-hover:text-text" />
+                    </div>
+                    <div className="mt-1 truncate font-mono text-[11.5px] text-mute">{l.handle}</div>
+                  </motion.a>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div className="relative z-10 mt-24">
+        {/* The lamp on the rooftop the beam comes from. */}
+        <motion.span
+          className="absolute bottom-[11.4vw] left-1/2 z-10 h-[6px] w-[22px] -translate-x-1/2 rounded-full"
+          animate={{ backgroundColor: lit ? "#ffffff" : "#2a2925", boxShadow: lit ? "0 0 24px 8px rgba(255,255,255,0.7)" : "0 0 0 0 rgba(0,0,0,0)" }}
+          transition={{ duration: 0.5 }}
+        />
+        <Skyline className="block h-auto w-full" />
+        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-5 pb-6 font-mono text-[11px] text-dim sm:flex-row md:px-8">
+          <span>© {new Date().getFullYear()} {person.name} · {person.city}</span>
+          <span className="hidden md:inline">
+            <kbd className="text-mute">q</kbd> top · <kbd className="text-mute">⌘K</kbd> jump · <kbd className="text-mute">l</kbd> signal
+          </span>
+          <span>(END) · built to work outside the demo</span>
+        </div>
+      </div>
+    </section>
+  );
+}
