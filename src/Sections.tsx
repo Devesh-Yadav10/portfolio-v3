@@ -109,14 +109,17 @@ export function Hero({ ready }: { ready: boolean }) {
                 <span className="text-lime">$</span> ls builds/
               </div>
               <div className="flex flex-wrap gap-x-4">
-                <button onClick={() => go("branches")} className="text-del hover:underline">
+                <button onClick={() => go("navigate")} className="text-del hover:underline">
                   navigate/
                 </button>
-                <button onClick={() => go("branches")} className="text-sky hover:underline">
+                <button onClick={() => go("interview-accelerator")} className="text-sky hover:underline">
                   interview-accelerator/
                 </button>
                 <button onClick={() => go("formforge")} className="text-teal-300 hover:underline">
                   formforge/
+                </button>
+                <button onClick={() => go("queueforge")} className="text-plum hover:underline">
+                  queueforge/
                 </button>
                 <button onClick={() => go("log")} className="text-add hover:underline">
                   prodpilot/
@@ -209,9 +212,9 @@ function ProductRow({ p, i }: { p: Product; i: number }) {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             {p.liveUrl && <LiveLink url={p.liveUrl} />}
-            <a href={p.url} target="_blank" rel="noopener" aria-label={p.liveUrl ? "View FormForge source" : p.name}
+            <a href={p.url} target="_blank" rel="noopener" aria-label={p.url.includes("github.com/") ? "View " + p.name + " source" : p.name}
               className="inline-flex items-center gap-2 font-mono text-[12.5px] text-text after:absolute after:inset-0 after:z-[1]">
-              <span className="border-b border-current pb-0.5 transition group-hover:text-lime">{p.liveUrl ? "View source" : p.url.replace("https://", "")}</span>
+              <span className="border-b border-current pb-0.5 transition group-hover:text-lime">{p.url.includes("github.com/") ? "View source" : p.url.replace("https://", "")}</span>
               <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lime" />
             </a>
           </div>
@@ -262,7 +265,7 @@ export function Branches() {
   return (
     <section id="branches" className="scroll-mt-20 py-28 md:py-36">
       <Head id="branches" cmd="git branch --list 'feat/*'" title={<>Builds that <span className="font-serif font-normal italic text-lime">hold up.</span></>}>
-        Three to start with. Every claim traces to the repo.
+        Four projects, with source code and test results where available.
       </Head>
       <div className="space-y-6">
         {products.map((p, i) => (
@@ -366,7 +369,7 @@ export function Deps() {
   return (
     <section id="deps" className="scroll-mt-20 py-28 md:py-36">
       <Head id="deps" cmd="cat package.json" title={<>What I <span className="font-serif font-normal italic text-lime">build with.</span></>}>
-        {total} tools used across the repos. AI first.
+        {total} tools used across the repos. My main focus is backend development.
       </Head>
       <div className="overflow-hidden rounded-2xl border border-line bg-panel">
         <div className="flex items-center gap-2 border-b border-line bg-bg/50 px-4 py-2.5 font-mono text-[11.5px]">

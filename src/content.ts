@@ -4,10 +4,10 @@
 export const person = {
   name: "Devesh Yadav",
   handle: "devesh.yadav",
-  role: "AI engineer",
+  role: "Backend software engineer",
   study: "B.Tech CSE · Delhi Technological University",
   city: "Delhi, India",
-  line: "I build the parts that have to work when nobody is watching: sensor fusion, agents, vision.",
+  line: "I build APIs and background workers that handle retries, concurrent edits and crashes.",
   email: "deveshh.work10@gmail.com",
   resume: "/devesh-yadav-resume.pdf",
   github: "Devesh-Yadav10",
@@ -47,6 +47,20 @@ export const products: Product[] = [
     diff: {
       del: ["ask everyone the same questions", "guess which rule hid a field"],
       add: ["connect questions with YES and NO branches", "trace each decision with sample answers", "save each response once, even after a retry"],
+    },
+  },
+  {
+    id: "queueforge",
+    name: "QueueForge",
+    tagline: "What happens when a worker crashes mid-job?",
+    url: "https://github.com/Devesh-Yadav10/QueueForge",
+    badge: "Distributed job queue",
+    meta: "Java 21, Spring Boot, PostgreSQL, Redis Streams",
+    accent: "#9982FF",
+    accent2: "#C7B6FF",
+    diff: {
+      del: ["lose a task when its worker stops", "submit the same job twice after a timeout"],
+      add: ["recover work when a 15-second lease expires", "return the original job ID on retry", "inspect failed jobs and retry them from the dashboard"],
     },
   },
   {
@@ -90,6 +104,18 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    name: "QueueForge",
+    kind: "Distributed systems / Job scheduling",
+    blurb: "I stopped a worker halfway through a job to see if the queue could recover. A second worker took over after the lease expired and finished the same job on its next attempt.",
+    points: [
+      "PostgreSQL row locks let workers claim different jobs concurrently. Redis Streams wakes idle workers.",
+      "Supports priorities, cron schedules, exponential backoff and manual retries from the dead-letter queue.",
+      "In a local k6 run, 200 jobs and 200 retries produced 200 unique IDs. The API responded in 8.76 ms at p95.",
+    ],
+    stack: ["Java 21", "Spring Boot", "PostgreSQL", "Redis Streams", "React", "Docker", "JUnit"],
+    url: "https://github.com/Devesh-Yadav10/QueueForge",
+  },
   {
     name: "FormForge",
     liveUrl: formForgeLive,
@@ -150,15 +176,14 @@ export interface Track {
 }
 
 export const tracks: Track[] = [
+  { id: "V3", label: "Backend", highlight: true, tools: ["Spring Boot", "Node.js", "Express", "FastAPI", "REST APIs", "Redis Streams", "GitHub Webhooks"] },
   {
     id: "A1",
     label: "AI",
-    highlight: true,
     tools: ["LLM agents", "LangGraph", "LangChain", "RAG", "FAISS", "Gemini API", "Groq", "Computer vision", "OpenCV", "TensorFlow", "Keras", "PyTorch", "ONNX Runtime", "Sensor fusion"],
   },
-  { id: "V1", label: "Languages", tools: ["Python", "Kotlin", "TypeScript", "SQL"] },
+  { id: "V1", label: "Languages", tools: ["Java", "Python", "TypeScript", "SQL", "Kotlin"] },
   { id: "V2", label: "Frontend", tools: ["React", "Gradio"] },
-  { id: "V3", label: "Backend", tools: ["FastAPI", "Node.js", "Express", "GitHub Webhooks"] },
-  { id: "V4", label: "Data", tools: ["SQLite", "Tableau", "Excel"] },
-  { id: "V5", label: "Tools", tools: ["Git", "GitHub", "Android", "OpenStreetMap"] },
+  { id: "V4", label: "Data", tools: ["PostgreSQL", "SQLite", "Tableau", "Excel"] },
+  { id: "V5", label: "Tools", tools: ["Git", "GitHub Actions", "Docker", "JUnit", "Testcontainers", "k6", "Prometheus", "Android", "OpenStreetMap"] },
 ];
