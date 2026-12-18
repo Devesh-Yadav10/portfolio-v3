@@ -35,6 +35,21 @@ export interface Product {
 /** The builds the site leads with. */
 export const products: Product[] = [
   {
+    id: "formforge",
+    liveUrl: formForgeLive,
+    name: "FormForge",
+    tagline: "See why the next question appears.",
+    url: "https://github.com/Devesh-Yadav10/FormForge",
+    badge: "workflow engine",
+    meta: "React, TypeScript, PostgreSQL",
+    accent: "#10BDA8",
+    accent2: "#79EBDC",
+    diff: {
+      del: ["ask everyone the same questions", "guess which rule hid a field"],
+      add: ["connect questions with YES and NO branches", "trace each decision with sample answers", "save each response once, even after a retry"],
+    },
+  },
+  {
     id: "navigate",
     name: "NAVIGATE 2.0",
     tagline: "When GPS goes dark, the phone keeps navigating.",
@@ -60,21 +75,6 @@ export const products: Product[] = [
     diff: {
       del: ["rehearse answers to an empty room", "guess how you did"],
       add: ["paste a job description and résumé", "3-level adaptive voice mock interview", "Gemini 2.5 Flash scores it, with a labelled fallback"],
-    },
-  },
-  {
-    id: "formforge",
-    liveUrl: formForgeLive,
-    name: "FormForge",
-    tagline: "See why the next question appears.",
-    url: "https://github.com/Devesh-Yadav10/FormForge",
-    badge: "workflow engine",
-    meta: "React, TypeScript, PostgreSQL",
-    accent: "#10BDA8",
-    accent2: "#79EBDC",
-    diff: {
-      del: ["ask everyone the same questions", "guess which rule hid a field"],
-      add: ["connect questions with YES and NO branches", "trace each decision with sample answers", "save each response once, even after a retry"],
     },
   },
 ];
