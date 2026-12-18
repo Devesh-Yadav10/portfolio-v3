@@ -72,6 +72,19 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    name: "FormForge",
+    kind: "Workflow engine · Forms",
+    blurb:
+      "A visual form builder that adapts to each answer. I wrote a rule interpreter and a graph engine so you can simulate a response and see exactly why a question appeared or was skipped.",
+    points: [
+      "Checks for cycles, unreachable questions and invalid rules before publishing",
+      "Ties every response to the version the respondent opened",
+      "Local k6 test with 500 virtual users: 7.75 ms p95 across 2,000 requests, zero duplicates after 500 retries",
+    ],
+    stack: ["TypeScript", "Node.js", "PostgreSQL", "React Flow", "Express", "Docker"],
+    url: "https://github.com/Devesh-Yadav10/FormForge",
+  },
+  {
     name: "ProdPilot",
     kind: "Static analysis · PRs",
     blurb:
