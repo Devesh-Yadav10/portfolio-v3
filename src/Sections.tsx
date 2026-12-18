@@ -212,6 +212,7 @@ function ProductRow({ p, i }: { p: Product; i: number }) {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             {p.liveUrl && <LiveLink url={p.liveUrl} />}
+            {p.id === "queueforge" && <span className="order-last basis-full text-xs text-mute">The first visit may take a minute or two. Click Run sample job to see a retry.</span>}
             <a href={p.url} target="_blank" rel="noopener" aria-label={p.url.includes("github.com/") ? "View " + p.name + " source" : p.name}
               className="inline-flex items-center gap-2 font-mono text-[12.5px] text-text after:absolute after:inset-0 after:z-[1]">
               <span className="border-b border-current pb-0.5 transition group-hover:text-lime">{p.url.includes("github.com/") ? "View source" : p.url.replace("https://", "")}</span>

@@ -17,6 +17,7 @@ export const person = {
   ],
 };
 
+const queueForgeLive = "https://queueforge-devesh.onrender.com/";
 const formForgeLive = "https://formforge-indol.vercel.app/";
 
 export interface Product {
@@ -52,6 +53,7 @@ export const products: Product[] = [
   {
     id: "queueforge",
     name: "QueueForge",
+    liveUrl: queueForgeLive,
     tagline: "What happens when a worker crashes mid-job?",
     url: "https://github.com/Devesh-Yadav10/QueueForge",
     badge: "Distributed job queue",
@@ -106,8 +108,9 @@ export interface Project {
 export const projects: Project[] = [
   {
     name: "QueueForge",
+    liveUrl: queueForgeLive,
     kind: "Distributed systems / Job scheduling",
-    blurb: "I stopped a worker halfway through a job to see if the queue could recover. A second worker took over after the lease expired and finished the same job on its next attempt.",
+    blurb: "Open the live queue and click Run sample job. A Java worker fails on its first attempt, retries and returns the result under the same job ID. The free server can take a minute or two to wake up.",
     points: [
       "PostgreSQL row locks let workers claim different jobs concurrently. Redis Streams wakes idle workers.",
       "Supports priorities, cron schedules, exponential backoff and manual retries from the dead-letter queue.",
