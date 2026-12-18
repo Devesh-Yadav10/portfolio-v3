@@ -115,6 +115,9 @@ export function Hero({ ready }: { ready: boolean }) {
                 <button onClick={() => go("branches")} className="text-sky hover:underline">
                   interview-accelerator/
                 </button>
+                <button onClick={() => go("formforge")} className="text-teal-300 hover:underline">
+                  formforge/
+                </button>
                 <button onClick={() => go("log")} className="text-add hover:underline">
                   prodpilot/
                 </button>
@@ -170,7 +173,8 @@ function ProductRow({ p, i }: { p: Product; i: number }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.9, ease, delay: i * 0.05 }}
-      className="relative"
+      id={p.id}
+      className="relative scroll-mt-24"
     >
       <Fork color={p.accent} last={i === products.length - 1} />
       <a
@@ -248,7 +252,7 @@ export function Branches() {
   return (
     <section id="branches" className="scroll-mt-20 py-28 md:py-36">
       <Head id="branches" cmd="git branch --list 'feat/*'" title={<>Builds that <span className="font-serif font-normal italic text-lime">hold up.</span></>}>
-        Two to start with. Every claim traces to the repo.
+        Three to start with. Every claim traces to the repo.
       </Head>
       <div className="space-y-6">
         {products.map((p, i) => (
