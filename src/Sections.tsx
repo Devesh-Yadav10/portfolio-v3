@@ -163,6 +163,15 @@ function Fork({ color, last }: { color: string; last?: boolean }) {
   );
 }
 
+function LiveLink({ url }: { url: string }) {
+  return (
+    <a href={url} target="_blank" rel="noopener"
+      className="relative z-10 inline-flex items-center gap-2 rounded-lg bg-lime px-3.5 py-2 font-mono text-[12px] font-semibold text-bg transition hover:brightness-110">
+      See live <ArrowUpRight className="h-3.5 w-3.5" />
+    </a>
+  );
+}
+
 function ProductRow({ p, i }: { p: Product; i: number }) {
   const mx = useMotionValue(50), my = useMotionValue(50);
   const bg = useMotionTemplate`radial-gradient(520px circle at ${mx}% ${my}%, ${p.accent}22, transparent 60%)`;
@@ -177,10 +186,7 @@ function ProductRow({ p, i }: { p: Product; i: number }) {
       className="relative scroll-mt-24"
     >
       <Fork color={p.accent} last={i === products.length - 1} />
-      <a
-        href={p.url}
-        target="_blank"
-        rel="noopener"
+      <div
         onMouseMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           mx.set(((e.clientX - r.left) / r.width) * 100);
@@ -189,7 +195,7 @@ function ProductRow({ p, i }: { p: Product; i: number }) {
         className="group relative grid overflow-hidden rounded-2xl border border-line bg-panel transition-colors hover:border-white/20 lg:grid-cols-[1.1fr_1fr]"
       >
         <motion.div style={{ background: bg }} className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-        <div className="relative p-7 md:p-10">
+        <div className="p-7 md:p-10">
           <div className="flex flex-wrap items-center gap-2 font-mono text-[11.5px]">
             <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5" style={{ background: `${p.accent}22`, color: p.accent2 }}>
               <BranchIcon className="h-3 w-3" /> feat/{p.id}
@@ -201,10 +207,14 @@ function ProductRow({ p, i }: { p: Product; i: number }) {
           <p className="mt-3 font-serif text-[26px] italic leading-tight" style={{ color: p.accent2 }}>
             {p.tagline}
           </p>
-          <span className="mt-8 inline-flex items-center gap-2 font-mono text-[12.5px] text-text">
-            <span className="border-b border-current pb-0.5 transition group-hover:text-lime">{p.url.replace("https://", "")}</span>
-            <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lime" />
-          </span>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            {p.liveUrl && <LiveLink url={p.liveUrl} />}
+            <a href={p.url} target="_blank" rel="noopener" aria-label={p.liveUrl ? "View FormForge source" : p.name}
+              className="inline-flex items-center gap-2 font-mono text-[12.5px] text-text after:absolute after:inset-0 after:z-[1]">
+              <span className="border-b border-current pb-0.5 transition group-hover:text-lime">{p.liveUrl ? "View source" : p.url.replace("https://", "")}</span>
+              <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lime" />
+            </a>
+          </div>
         </div>
         <div className="relative border-t border-line bg-bg/60 font-mono text-[13px] lg:border-l lg:border-t-0">
           <div className="flex items-center justify-between border-b border-line px-5 py-2.5 text-[11px] text-dim">
@@ -243,7 +253,7 @@ function ProductRow({ p, i }: { p: Product; i: number }) {
             ))}
           </div>
         </div>
-      </a>
+      </div>
     </motion.div>
   );
 }
@@ -301,15 +311,18 @@ export function Log() {
                   <span className="hidden md:block" />
                   <div>
                     <p className="font-sans text-[17px] leading-relaxed text-text/90">{p.blurb}</p>
+                    <div className="mt-6 flex flex-wrap items-center gap-3">
+                    {p.liveUrl && <LiveLink url={p.liveUrl} />}
                     <a
                       href={p.url}
                       target="_blank"
                       rel="noopener"
-                      className="mt-6 inline-flex items-center gap-2 rounded-lg bg-lime px-3.5 py-2 text-[12px] font-semibold text-bg transition hover:brightness-110"
+                      className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-[12px] font-semibold transition hover:brightness-110 ${p.liveUrl ? "border border-line text-text" : "bg-lime text-bg"}`}
                     >
                       {p.url.includes("github.com") ? "View source" : "Open " + p.url.replace("https://", "")}
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
+                    </div>
                   </div>
                   <div className="text-[13px] leading-7">
                     {p.points.map((pt) => (
